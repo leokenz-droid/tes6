@@ -1,0 +1,150 @@
+from IPython.display import HTML
+
+HTML('''
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pengingat Jadwal Sekolah</title>
+  <style>
+    body {
+      /* Mengatur gambar sebagai latar belakang */
+      background-image: url('107649.jpg');
+      background-size: cover; /* Gambar akan menutupi seluruh layar */
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      
+      /* Memberikan efek warna putih transparan agar gambar menjadi seperti watermark */
+      background-color: rgba(255, 255, 255, 0.7);
+      background-blend-mode: lighten;
+      
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    /* Membuat kotak penampung agar form lebih rapi dan terbaca */
+    .container {
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 20px 30px;
+      border-radius: 10px;
+      max-width: 400px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    input, select, button {
+      margin-top: 5px;
+      padding: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #0033cc; /* Warna biru senada dengan logo */
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 5px;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      background-color: #002299;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Pengingat Jadwal Sekolah</h2>
+
+  <label for="nama">Nama:</label><br>
+  <input type="text" id="nama"><br><br>
+
+  <label for="gender">Gender:</label><br>
+  <select id="gender">
+    <option value="laki">Laki-laki</option>
+    <option value="perempuan">Perempuan</option>
+  </select><br><br>
+
+  <label for="hari">Hari:</label><br>
+  <select id="hari">
+    <option>Senin</option>
+    <option>Selasa</option>
+    <option>Rabu</option>
+    <option>Kamis</option>
+    <option>Jumat</option>
+  </select><br><br>
+
+  <label for="jadwal">Jadwal Pelajaran:</label><br>
+  <input type="text" id="jadwal" placeholder="Contoh: Matematika, IPA"><br><br>
+
+  <button onclick="simpan()">Simpan Jadwal</button>
+</div>
+
+<script>
+// mapping hari
+const hariMap = {
+  "Minggu": 0,
+  "Senin": 1,
+  "Selasa": 2,
+  "Rabu": 3,
+  "Kamis": 4,
+  "Jumat": 5,
+  "Sabtu": 6
+};
+
+// simpan jadwal
+function simpan() {
+  const gender = document.getElementById("gender").value;
+  const hari = document.getElementById("hari").value;
+  const jadwal = document.getElementById("jadwal").value;
+
+  let data = JSON.parse(localStorage.getItem("jadwal")) || [];
+  data.push({ hari, jadwal, gender });
+
+  localStorage.setItem("jadwal", JSON.stringify(data));
+  alert("Jadwal berhasil disimpan!");
+}
+
+// minta izin notifikasi
+if ("Notification" in window) {
+  Notification.requestPermission();
+}
+
+// cek tiap menit
+setInterval(() => {
+  const now = new Date();
+  const jam = now.getHours();
+  const hariSekarang = now.getDay();
+
+  // hanya jam 20-23
+  if (jam >= 20 && jam <= 23) {
+    const data = JSON.parse(localStorage.getItem("jadwal")) || [];
+
+    data.forEach(item => {
+      let hariBesok = hariMap[item.hari] - 1;
+      if (hariBesok < 0) hariBesok = 6;
+
+      if (hariSekarang === hariBesok) {
+        let pesan = "";
+
+        if (item.gender === "laki") {
+          pesan = "Ini jadwal pelajaran buat besok ya ganteng 😎: " + item.jadwal;
+        } else {
+          pesan = "Ini jadwal pelajaran buat besok ya cantik ✨: " + item.jadwal;
+        }
+
+        new Notification("Pengingat Jadwal", {
+          body: pesan
+        });
+      }
+    });
+  }
+}, 60000);
+</script>
+
+</body>
+</html>
+''')
